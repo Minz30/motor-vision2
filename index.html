@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Motor Vision</title>
+<title>MotorVision</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@1,600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -17,13 +17,16 @@
     --texto-sec: #8fa9b3;
     --parrafo: #c3d3d9;
     --linea: #1c3a49;
+    --borde-sutil: #2b4a57;
     --peligro: #ff7a7a;
     --aspecto: 2.08; /* ancho / alto de motor.png; el JS lo ajusta al cargar */
+    --alto-barra: 57px; /* barra de modos: 56px + línea de 1px */
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html, body { margin: 0; }
   body {
-    padding: 24px 32px 32px;
+    padding: 24px 32px calc(32px + var(--alto-barra));
     background: var(--fondo);
     color: var(--texto);
     font-family: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -47,6 +50,12 @@
     gap: 8px 24px;
     margin-bottom: 24px;
   }
+  .marca {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+  }
   .logo {
     display: flex;
     align-items: center;
@@ -59,12 +68,42 @@
   .logo .vision { font-weight: 700; color: var(--turquesa); }
   .indicacion { margin: 0; font-size: 13px; color: var(--texto-sec); }
 
-  /* --- Columnas --- */
+  /* Interruptor Fijo / Edición (solo Mi sesión) */
+  .interruptor {
+    display: inline-flex;
+    padding: 3px;
+    border: 1px solid var(--turquesa);
+    border-radius: 999px;
+  }
+  .interruptor button {
+    border: 0;
+    border-radius: 999px;
+    padding: 5px 14px;
+    background: transparent;
+    color: var(--parrafo);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color .15s, color .15s;
+  }
+  .interruptor button[aria-pressed="true"] { background: var(--turquesa); color: var(--fondo); }
+  .interruptor button:focus-visible { outline: 2px solid var(--texto); outline-offset: 2px; }
+
+  /* --- Grilla: fila 1 = imagen | pieza + revisar; fila 2 = descripción | zonas --- */
   .app {
     display: grid;
     gap: 20px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "imagen" "info" "desc" "med" "zonas";
   }
-  .col-imagen { min-width: 0; }
+  .area-imagen { grid-area: imagen; min-width: 0; }
+  .area-info   { grid-area: info; display: grid; gap: 20px; align-content: start; min-width: 0; }
+  .area-desc   { grid-area: desc; min-width: 0; }
+  .area-zonas  { grid-area: zonas; min-width: 0; }
+  .area-med    { grid-area: med; min-width: 0; }
+  /* Sin pieza elegida no hay filas vacías de Descripción y Mediciones (celular) */
+  body.sin-pieza .app { grid-template-areas: "imagen" "info" "zonas"; }
 
   /* --- Imagen (tarjeta blanca sin margen interior) y zonas --- */
   .visor {
@@ -127,25 +166,17 @@
     pointer-events: none;
     z-index: 50;
   }
-  .etiqueta[hidden] { display: none; }
 
-  /* --- Tarjetas de información --- */
-  .col-info {
-    display: grid;
-    gap: 20px;
-    align-content: start;
-  }
+  /* --- Tarjetas --- */
   .tarjeta {
     background: var(--tarjeta);
     border-radius: 20px;
     padding: 28px;
   }
-  .tarjeta[hidden] { display: none; }
   .rotulo {
     margin: 0 0 8px;
     font-size: 12px;
     font-weight: 600;
-    text-transform: uppercase;
     letter-spacing: .12em;
     color: var(--texto-sec);
   }
@@ -161,9 +192,14 @@
     font-weight: 500;
     color: var(--texto-sec);
   }
+  .fila-tipo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+  }
   .tipo {
     display: inline-block;
-    margin-top: 16px;
     padding: 5px 14px;
     border-radius: 999px;
     background: var(--turquesa);
@@ -171,44 +207,348 @@
     font-size: 13px;
     font-weight: 600;
   }
-  .tipo[hidden] { display: none; }
+
+  /* Lápiz para editar el nombre */
+  .btn-lapiz {
+    position: relative;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 1px solid var(--borde-sutil);
+    background: transparent;
+    color: var(--texto-sec);
+    cursor: pointer;
+    transition: border-color .15s, color .15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn-lapiz:hover { border-color: var(--turquesa); color: var(--turquesa); }
+  .btn-lapiz:focus-visible { outline: 2px solid var(--texto); outline-offset: 2px; }
+
   .titulo-revisar {
     margin: 0 0 12px;
     font-size: 22px;
     font-weight: 600;
   }
-  #que-revisar {
+  .parrafo {
     margin: 0;
     font-size: 15px;
     line-height: 1.6;
     color: var(--parrafo);
     white-space: pre-wrap;
   }
-  #que-revisar.vacio { color: var(--texto-sec); }
+  .parrafo.vacio { color: var(--texto-sec); }
 
-  /* --- Pantallas anchas: imagen ~60% a la izquierda, tarjetas a la derecha --- */
+  /* --- Botones --- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--turquesa);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn-lleno { background: var(--turquesa); color: var(--fondo); }
+  .btn-borde { background: transparent; color: var(--turquesa); }
+  .btn-borde:hover, .btn-borde[aria-pressed="true"] { background: var(--turquesa); color: var(--fondo); }
+  .btn-suave { background: transparent; color: var(--texto-sec); border-color: var(--linea); }
+  .btn-suave:hover { color: var(--texto); border-color: var(--texto-sec); }
+  .btn:focus-visible { outline: 2px solid var(--texto); outline-offset: 2px; }
+
+  .acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  /* --- Campos de edición (solo Mi sesión) --- */
+  .selector-tipo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .selector-tipo button {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 5px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--linea);
+    background: transparent;
+    color: var(--texto-sec);
+    cursor: pointer;
+  }
+  .selector-tipo button:hover { border-color: var(--turquesa); color: var(--texto); }
+  .selector-tipo button[aria-pressed="true"] {
+    background: var(--turquesa);
+    border-color: var(--turquesa);
+    color: var(--fondo);
+  }
+  .selector-tipo button:focus-visible { outline: 2px solid var(--texto); outline-offset: 2px; }
+  .campo {
+    display: block;
+    width: 100%;
+    font: inherit;
+    color: var(--parrafo);
+    background: var(--fondo);
+    border: 1px solid var(--linea);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .campo::placeholder { color: var(--texto-sec); opacity: 1; }
+  .campo:focus { outline: none; border-color: var(--turquesa); }
+  textarea.campo {
+    min-height: 110px;
+    resize: vertical;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  #n-texto {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--texto);
+    padding: 8px 12px;
+  }
+
+  /* --- Descripción desplegable --- */
+  .tarjeta-desc { padding: 0; }
+  .desc-boton {
+    width: 100%;
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 28px;
+    border: 0;
+    border-radius: 20px;
+    background: transparent;
+    color: var(--texto);
+    font: inherit;
+    font-size: 18px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .desc-boton:focus-visible { outline: 2px solid var(--texto); outline-offset: -4px; }
+  .desc-boton .flecha { flex: none; color: var(--turquesa); transition: transform .2s ease; }
+  .desc-boton[aria-expanded="true"] .flecha { transform: rotate(180deg); }
+  .desplegable {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows .2s ease;
+  }
+  .desplegable.abierto { grid-template-rows: 1fr; }
+  .desplegable-interior {
+    overflow: hidden;
+    min-height: 0;
+    visibility: hidden;
+    transition: visibility 0s linear .2s;
+  }
+  .desplegable.abierto .desplegable-interior { visibility: visible; transition-delay: 0s; }
+  .desc-contenido { padding: 0 28px 24px; }
+
+  /* --- Mediciones --- */
+  .pildoras {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px; /* 6px más separadas del título */
+  }
+  .pildora {
+    display: inline-flex;
+    align-items: stretch;
+    border: 1px solid var(--borde-sutil);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--parrafo);
+    transition: border-color .15s, background-color .15s, color .15s;
+  }
+  .pildora:hover { border-color: var(--turquesa); }
+  .pildora.elegida { background: var(--turquesa); border-color: var(--turquesa); color: var(--fondo); }
+  .pildora button {
+    position: relative;
+    border: 0;
+    margin: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pildora-elegir { padding: 6px 14px; border-radius: 999px; }
+  .pildora.con-quitar .pildora-elegir { padding-right: 6px; }
+  .pildora-quitar {
+    padding: 0 12px 0 4px;
+    border-radius: 0 999px 999px 0;
+    font-size: 17px !important;
+    line-height: 1 !important;
+    opacity: .75;
+  }
+  .pildora-quitar:hover { opacity: 1; }
+  .pildora button:focus-visible { outline: 2px solid var(--texto); outline-offset: 2px; }
+
+  .med-agregar { display: flex; gap: 10px; margin-top: 14px; }
+  .med-agregar .campo { flex: 1; min-width: 0; font-size: 15px; }
+
+  .med-detalle {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+    margin-top: 20px;
+  }
+  .med-detalle.solo-texto { grid-template-columns: minmax(0, 1fr); }
+  .med-figura { margin: 0; text-align: center; }
+  .med-figura img {
+    display: block;
+    height: 230px;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    margin: 0 auto;
+  }
+  .med-figura figcaption { margin-top: 8px; font-size: 13px; color: var(--texto-sec); }
+  .med-titulo { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--texto-sec); }
+  .med-pie { margin-top: 18px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .desplegable, .desc-boton .flecha, .desplegable-interior { transition: none; }
+  }
+
+  .tarjeta-zonas { padding: 20px 28px; }
+  /* Al cambiar de lugar, la tarjeta aparece con un fundido de 200 ms */
+  @keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
+  .tarjeta-zonas.fundido { animation: aparecer .2s ease; }
+  @media (prefers-reduced-motion: reduce) { .tarjeta-zonas.fundido { animation: none; } }
+  .tarjeta-zonas .acciones { margin-top: 0; }
+
+  /* --- Barra inferior para elegir el modo --- */
+  .barra-modos {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 90;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid var(--turquesa);
+    background: var(--tarjeta);
+  }
+  .barra-modos button {
+    position: relative;
+    height: 56px;
+    border: 0;
+    margin: 0;
+    background: var(--tarjeta);
+    color: var(--texto);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    cursor: pointer;
+    transition: background-color .15s, color .15s;
+  }
+  .barra-modos button + button { border-left: 1px solid var(--turquesa); }
+  .barra-modos button[aria-pressed="true"] { color: var(--turquesa); }
+  .barra-modos button[aria-pressed="true"]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: var(--turquesa);
+  }
+  .barra-modos button:hover { background: var(--turquesa); color: var(--fondo); }
+  .barra-modos button:focus-visible { outline: 2px solid var(--texto); outline-offset: -5px; }
+
+  /* --- Pantallas anchas --- */
   @media (min-width: 901px) {
     .app {
       grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-      gap: 32px;
+      grid-template-areas:
+        "imagen info"
+        "desc   zonas"
+        "med    .";
+      column-gap: 32px;
+      row-gap: 20px;
       align-items: start;
+    }
+    /* Sin pieza elegida: "Zonas de mi sesión" va justo debajo de "Pieza".
+       La imagen ocupa las tres filas y la última (1fr) absorbe su altura sobrante. */
+    body.sin-pieza .app {
+      grid-template-areas:
+        "imagen info"
+        "imagen zonas"
+        "imagen .";
+      grid-template-rows: auto auto 1fr;
     }
     .visor {
       /* Nunca más alta que el 85% de la pantalla */
       max-width: calc(85vh * var(--aspecto));
       max-width: calc(85svh * var(--aspecto));
     }
-    .col-info { position: sticky; top: 24px; }
   }
 
-  /* --- Celular: todo apilado, la indicación pasa bajo el logo --- */
+  /* --- Celular: todo apilado, botones grandes y de ancho completo --- */
   @media (max-width: 900px) {
-    body { padding: 20px 16px 24px; }
+    body { padding: 20px 16px calc(24px + var(--alto-barra)); }
     .encabezado { flex-direction: column; align-items: flex-start; margin-bottom: 18px; }
     #nombre-grande { font-size: 32px; }
+    .tarjeta { padding: 20px; }
+    .tarjeta-desc { padding: 0; }
+    .desc-boton { padding: 16px 20px; min-height: 56px; }
+    .desc-contenido { padding: 0 20px 20px; }
+    .titulo-revisar { margin-bottom: 10px; }
+    .selector-tipo { flex-wrap: nowrap; gap: 6px; margin-bottom: 10px; }
+    .selector-tipo button { padding: 5px 11px; white-space: nowrap; }
+    .acciones { flex-direction: column; gap: 10px; }
+    .acciones .btn { width: 100%; min-height: 44px; font-size: 14px; }
+    textarea.campo {
+      font-size: 16px;                     /* evita el zoom automático del celular */
+      min-height: calc(4 * 1.6em + 22px);  /* al menos 4 líneas visibles */
+    }
+    #n-texto { font-size: 22px; }
+    /* Lápiz: se ve de 30px, pero el área tocable es de 44px */
+    .btn-lapiz::after { content: ""; position: absolute; inset: -7px; }
+    /* Píldoras: se ven igual, pero el área tocable mide 44px de alto */
+    .pildora button::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 44px;
+      transform: translateY(-50%);
+    }
+    .med-agregar { flex-direction: column; }
+    .med-agregar .campo { font-size: 16px; min-height: 44px; }
+    .med-agregar .btn { width: 100%; min-height: 44px; font-size: 14px; }
+    .med-detalle { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .med-pie .btn { width: 100%; min-height: 44px; font-size: 14px; }
+    /* Con el teclado abierto, la barra fija no tapa el campo ni Establecer */
+    body.escribiendo .barra-modos { display: none; }
+    .formulario input { font-size: 16px; }
   }
 
-  /* --- Modo editar --- */
+  /* --- Modo editar zonas --- */
   .aviso-editar {
     display: none;
     position: fixed;
@@ -220,29 +560,13 @@
     border: 1px solid var(--turquesa);
     color: var(--texto);
     font-weight: 700;
-    padding: 8px 8px 8px 16px;
+    padding: 8px 16px;
     border-radius: 999px;
     align-items: center;
     gap: 10px;
     white-space: nowrap;
   }
   .aviso-editar small { font-weight: 400; color: var(--texto-sec); }
-  .boton {
-    font: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    border: 0;
-    border-radius: 999px;
-    padding: 6px 14px;
-    background: var(--turquesa);
-    color: var(--fondo);
-    cursor: pointer;
-  }
-  .boton.secundario {
-    background: transparent;
-    color: var(--peligro);
-    border: 1px solid var(--peligro);
-  }
   body.editando .aviso-editar { display: flex; }
   body.editando .visor { cursor: crosshair; outline: 3px solid var(--turquesa); outline-offset: 3px; }
   body.editando .zona { border: 2px dashed var(--turquesa); }
@@ -251,7 +575,7 @@
   .formulario {
     position: fixed;
     right: 16px;
-    bottom: 16px;
+    bottom: calc(16px + var(--alto-barra));
     z-index: 100;
     width: min(320px, calc(100vw - 32px));
     background: var(--tarjeta);
@@ -259,14 +583,11 @@
     border-radius: 20px;
     padding: 20px;
   }
-  .formulario[hidden] { display: none; }
   .formulario h3 { margin: 0 0 12px; font-size: 16px; font-weight: 600; }
   .formulario label {
     display: block;
     font-size: 12px;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: .08em;
     color: var(--texto-sec);
     margin-bottom: 12px;
   }
@@ -277,8 +598,6 @@
     font: inherit;
     font-size: 15px;
     font-weight: 500;
-    text-transform: none;
-    letter-spacing: normal;
     color: var(--texto);
     background: var(--fondo);
     padding: 8px 10px;
@@ -287,12 +606,13 @@
   }
   .formulario input:focus { outline: none; border-color: var(--turquesa); }
   .formulario .botones { display: flex; gap: 8px; margin-top: 4px; }
-  .formulario .boton { flex: 1; font-size: 14px; padding: 8px; }
+  .formulario .botones .btn { flex: 1; min-height: 40px; }
+  .formulario .btn-peligro { background: transparent; color: var(--peligro); border-color: var(--peligro); }
 
   .toast {
     position: fixed;
     left: 50%;
-    bottom: 20px;
+    bottom: calc(20px + var(--alto-barra));
     transform: translateX(-50%);
     z-index: 200;
     background: var(--tarjeta);
@@ -302,32 +622,36 @@
     border-radius: 999px;
     font-size: 14px;
   }
-  .toast[hidden] { display: none; }
 </style>
 </head>
 <body>
 
 <div class="aviso-editar" id="aviso-editar">
   Modo editar
-  <small>(E para salir)</small>
-  <button type="button" class="boton" id="btn-copiar">Copiar datos</button>
+  <small>Toca la imagen para crear una zona</small>
 </div>
 
 <div class="pagina">
   <header class="encabezado">
-    <div class="logo">
-      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
-        <polygon points="16,2.5 27.7,9.25 27.7,22.75 16,29.5 4.3,22.75 4.3,9.25"
-                 fill="none" stroke="#14d6c8" stroke-width="2.5" stroke-linejoin="round"/>
-        <circle cx="16" cy="16" r="4.5" fill="#7a3cf5"/>
-      </svg>
-      <span><span class="motor">Motor</span><span class="vision">Vision</span></span>
+    <div class="marca">
+      <div class="logo">
+        <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+          <polygon points="16,2.5 27.7,9.25 27.7,22.75 16,29.5 4.3,22.75 4.3,9.25"
+                   fill="none" stroke="#14d6c8" stroke-width="2.5" stroke-linejoin="round"/>
+          <circle cx="16" cy="16" r="4.5" fill="#7a3cf5"/>
+        </svg>
+        <span><span class="motor">Motor</span><span class="vision">Vision</span></span>
+      </div>
+      <div class="interruptor" id="interruptor" role="group" aria-label="Fijo o edición" hidden>
+        <button type="button" data-sub="fijo" aria-pressed="true">Fijo</button>
+        <button type="button" data-sub="edicion" aria-pressed="false">Edición</button>
+      </div>
     </div>
     <p class="indicacion">Toca una pieza para ver qué es</p>
   </header>
 
   <main class="app">
-    <div class="col-imagen">
+    <div class="area-imagen">
       <div class="visor" id="visor">
         <img id="imagen" src="motor.png" alt="Vano del motor y frente del auto, vista superior" draggable="false">
         <div class="sin-imagen">No se encontró motor.png en esta carpeta.</div>
@@ -335,20 +659,145 @@
       </div>
     </div>
 
-    <aside class="col-info" aria-live="polite">
+    <div class="area-info" aria-live="polite">
       <section class="tarjeta">
         <h2 class="rotulo">Pieza</h2>
         <p id="nombre-grande" class="vacio">Toca una pieza del motor</p>
-        <span class="tipo" id="tipo" hidden></span>
+
+        <!-- Edición del nombre (solo Mi sesión, en Edición) -->
+        <div id="editor-nombre" hidden>
+          <input type="text" class="campo" id="n-texto" autocomplete="off" aria-label="Nombre de la pieza">
+          <div class="acciones">
+            <button type="button" class="btn btn-lleno" id="n-establecer">Establecer</button>
+            <button type="button" class="btn btn-suave" id="n-restablecer">Restablecer</button>
+          </div>
+        </div>
+
+        <div class="fila-tipo" id="fila-tipo" hidden>
+          <span class="tipo" id="tipo" hidden></span>
+          <button type="button" class="btn-lapiz" id="btn-lapiz" aria-label="Editar nombre de la pieza" hidden>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+            </svg>
+          </button>
+        </div>
       </section>
 
       <section class="tarjeta" id="tarjeta-revisar" hidden>
         <h2 class="titulo-revisar">¿Qué puedo <span class="destacada">revisar</span>?</h2>
-        <p id="que-revisar" class="vacio">Pendiente</p>
+
+        <p id="que-revisar" class="parrafo vacio">Pendiente</p>
+        <div class="acciones" id="r-lectura" hidden>
+          <button type="button" class="btn btn-borde" id="r-editar">Editar</button>
+        </div>
+
+        <div id="editor-revisar" hidden>
+          <div class="selector-tipo" id="s-tipo" role="group" aria-label="Tipo de revisión">
+            <button type="button" data-tipo="medible" aria-pressed="false">Se mide</button>
+            <button type="button" data-tipo="visual" aria-pressed="false">Inspección visual</button>
+            <button type="button" data-tipo="" aria-pressed="false">Sin tipo</button>
+          </div>
+          <textarea class="campo" id="r-texto" rows="4" placeholder="Pendiente" aria-label="¿Qué puedo revisar?"></textarea>
+          <div class="acciones">
+            <button type="button" class="btn btn-lleno" id="r-establecer" hidden>Establecer</button>
+            <button type="button" class="btn btn-suave" id="r-restablecer">Restablecer</button>
+          </div>
+        </div>
       </section>
-    </aside>
+    </div>
+
+    <section class="tarjeta tarjeta-desc area-desc" id="tarjeta-desc" hidden>
+      <button type="button" class="desc-boton" id="btn-desc" aria-expanded="false" aria-controls="desc-panel">
+        <span>Descripción</span>
+        <svg class="flecha" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 9l6 6 6-6"/>
+        </svg>
+      </button>
+      <div class="desplegable" id="desc-panel" role="region" aria-labelledby="btn-desc">
+        <div class="desplegable-interior">
+          <div class="desc-contenido">
+            <p id="desc-texto" class="parrafo vacio">Pendiente</p>
+            <div class="acciones" id="d-lectura" hidden>
+              <button type="button" class="btn btn-borde" id="d-editar">Editar</button>
+            </div>
+            <div id="editor-desc" hidden>
+              <textarea class="campo" id="d-texto" rows="4" placeholder="Pendiente" aria-label="Descripción"></textarea>
+              <div class="acciones">
+                <button type="button" class="btn btn-lleno" id="d-establecer" hidden>Establecer</button>
+                <button type="button" class="btn btn-suave" id="d-restablecer">Restablecer</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tarjeta tarjeta-desc area-med" id="tarjeta-med" hidden>
+      <button type="button" class="desc-boton" id="btn-med" aria-expanded="false" aria-controls="med-panel">
+        <span>Mediciones</span>
+        <svg class="flecha" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 9l6 6 6-6"/>
+        </svg>
+      </button>
+      <div class="desplegable" id="med-panel" role="region" aria-labelledby="btn-med">
+        <div class="desplegable-interior">
+          <div class="desc-contenido">
+            <p id="med-vacio" class="parrafo vacio">Pendiente</p>
+            <div class="pildoras" id="med-pildoras" role="group" aria-label="Instrumentos de medición"></div>
+
+            <!-- Agregar (solo Mi sesión, en Edición) -->
+            <div class="med-agregar" id="med-agregar" hidden>
+              <input type="text" class="campo" id="m-nuevo" placeholder="Nueva medición" autocomplete="off" aria-label="Nueva medición">
+              <button type="button" class="btn btn-lleno" id="m-agregar">Agregar</button>
+            </div>
+
+            <div class="med-detalle" id="med-detalle" hidden>
+              <figure class="med-figura" id="med-figura">
+                <img id="med-img" alt="">
+                <figcaption id="med-img-nombre"></figcaption>
+              </figure>
+              <div>
+                <h3 class="med-titulo" id="med-titulo"></h3>
+                <p id="med-texto" class="parrafo vacio">Pendiente</p>
+                <div class="acciones" id="m-lectura" hidden>
+                  <button type="button" class="btn btn-borde" id="m-editar">Editar</button>
+                </div>
+                <div id="editor-med" hidden>
+                  <textarea class="campo" id="m-texto" rows="4" placeholder="Pendiente" aria-label="Cómo medir"></textarea>
+                  <div class="acciones">
+                    <button type="button" class="btn btn-lleno" id="m-establecer" hidden>Establecer</button>
+                    <button type="button" class="btn btn-suave" id="m-restablecer">Restablecer</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="med-pie" id="med-pie" hidden>
+              <button type="button" class="btn btn-suave" id="m-restablecer-todo">Restablecer mediciones</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Solo Mi sesión, en Edición -->
+    <section class="tarjeta tarjeta-zonas area-zonas" id="tarjeta-zonas" hidden>
+      <h2 class="rotulo">Zonas de mi sesión</h2>
+      <div class="acciones">
+        <button type="button" class="btn btn-borde" id="btn-editar-zonas" aria-pressed="false">Editar zonas</button>
+        <button type="button" class="btn btn-suave" id="btn-copiar">Copiar datos</button>
+      </div>
+    </section>
   </main>
 </div>
+
+<nav class="barra-modos" aria-label="Modo de la página">
+  <button type="button" data-modo="global" aria-pressed="true">Global</button>
+  <button type="button" data-modo="sesion" aria-pressed="false">Mi sesión</button>
+</nav>
 
 <form class="formulario" id="formulario" hidden>
   <h3>Editar zona</h3>
@@ -356,11 +805,11 @@
     <input type="text" id="f-nombre" autocomplete="off">
   </label>
   <label>Radio (% del ancho)
-    <input type="number" id="f-radio" min="0.3" max="30" step="0.1">
+    <input type="number" id="f-radio" min="0.3" max="30" step="0.1" inputmode="decimal">
   </label>
   <div class="botones">
-    <button type="button" class="boton secundario" id="f-borrar">Borrar</button>
-    <button type="submit" class="boton">Listo</button>
+    <button type="button" class="btn btn-peligro" id="f-borrar">Borrar</button>
+    <button type="submit" class="btn btn-lleno">Listo</button>
   </div>
 </form>
 
@@ -373,41 +822,184 @@
 
   var TIPOS = { medible: "Se mide", visual: "Inspección visual" };
 
-  // Copia de trabajo de los datos (las ediciones viven aquí hasta "Copiar datos").
-  var piezas = (typeof PIEZAS !== "undefined" ? PIEZAS : []).map(function (p) {
-    return Object.assign({ tipo: "", queRevisar: "" }, p);
+  // ================= Datos =================
+  // GLOBAL: lo que dice piezas.js. Esta página nunca lo modifica.
+  var GLOBAL = (typeof PIEZAS !== "undefined" ? PIEZAS : []).map(function (p) {
+    return {
+      id: p.id, nombre: p.nombre, x: p.x, y: p.y, radio: p.radio,
+      tipo: p.tipo || "", queRevisar: p.queRevisar || "", descripcion: p.descripcion || "",
+      mediciones: limpiarMediciones(p.mediciones)
+    };
   });
 
-  var visor = document.getElementById("visor");
-  var imagen = document.getElementById("imagen");
-  var etiqueta = document.getElementById("etiqueta");
-  var nombreGrande = document.getElementById("nombre-grande");
-  var tipoEl = document.getElementById("tipo");
-  var tarjetaRevisar = document.getElementById("tarjeta-revisar");
-  var queRevisar = document.getElementById("que-revisar");
-  var formulario = document.getElementById("formulario");
-  var fNombre = document.getElementById("f-nombre");
-  var fRadio = document.getElementById("f-radio");
-  var toast = document.getElementById("toast");
+  // Copia limpia de una lista de mediciones: { id, nombre, imagen, comoMedir }.
+  function limpiarMediciones(lista) {
+    if (!Array.isArray(lista)) return [];
+    return lista.filter(function (m) { return m && typeof m === "object" && m.id; }).map(function (m) {
+      return {
+        id: String(m.id), nombre: String(m.nombre || m.id),
+        imagen: String(m.imagen || ""), comoMedir: String(m.comoMedir || "")
+      };
+    });
+  }
 
-  var editando = false;
+  // MI SESIÓN: se guarda en localStorage de este navegador.
+  //   zonas:         null mientras no se edite ninguna zona (se usan las de GLOBAL);
+  //                  al editar la primera se copia la lista completa y desde ahí es propia.
+  //   textos:        { id: { tipo, queRevisar } } establecidos en "¿Qué puedo revisar?".
+  //   descripciones: { id: "texto" } establecidas en "Descripción".
+  //   nombres:       { id: "nombre" } establecidos con el lápiz.
+  //   mediciones:    { id: [ { id, nombre, imagen, comoMedir } ] } por pieza; mientras una
+  //                  pieza no esté aquí se usan las mediciones de GLOBAL.
+  var CLAVE = "motorVision.miSesion.v2";
+  var CLAVE_V1 = "motorVision.miSesion.v1"; // versión anterior: solo textos
+  var CLAVE_SUBMODO = "motorVision.subModo"; // "fijo" | "edicion"
+  var sesion = leerSesion();
+
+  function esObjeto(o) { return o && typeof o === "object" && !Array.isArray(o); }
+  function leerSesion() {
+    var s = { zonas: null, textos: {}, descripciones: {}, nombres: {}, mediciones: {} };
+    try {
+      var o = JSON.parse(localStorage.getItem(CLAVE) || "null");
+      if (esObjeto(o)) {
+        if (Array.isArray(o.zonas)) s.zonas = o.zonas;
+        if (esObjeto(o.textos)) s.textos = o.textos;
+        if (esObjeto(o.descripciones)) s.descripciones = o.descripciones;
+        if (esObjeto(o.nombres)) s.nombres = o.nombres;
+        if (esObjeto(o.mediciones)) {
+          Object.keys(o.mediciones).forEach(function (id) {
+            if (Array.isArray(o.mediciones[id])) s.mediciones[id] = limpiarMediciones(o.mediciones[id]);
+          });
+        }
+      } else {
+        var v1 = JSON.parse(localStorage.getItem(CLAVE_V1) || "null");
+        if (esObjeto(v1)) s.textos = v1;
+      }
+    } catch (err) { /* sin almacenamiento: la sesión vive solo en esta pestaña */ }
+    return s;
+  }
+  function guardarSesion() {
+    try { localStorage.setItem(CLAVE, JSON.stringify(sesion)); return true; }
+    catch (err) { avisar("No se pudo guardar en este navegador"); return false; }
+  }
+  function tiene(mapa, id) { return Object.prototype.hasOwnProperty.call(mapa, id); }
+
+  function leerSubModo() {
+    try { return localStorage.getItem(CLAVE_SUBMODO) === "edicion" ? "edicion" : "fijo"; }
+    catch (err) { return "fijo"; }
+  }
+  function guardarSubModo() {
+    try { localStorage.setItem(CLAVE_SUBMODO, subModo); } catch (err) { /* nada */ }
+  }
+
+  function buscarEn(lista, id) {
+    for (var i = 0; i < lista.length; i++) if (lista[i].id === id) return lista[i];
+    return null;
+  }
+  function zonasSesion() { return sesion.zonas || GLOBAL; }
+  function zonasPropias() {
+    if (!sesion.zonas) {
+      sesion.zonas = GLOBAL.map(function (p) {
+        return { id: p.id, nombre: p.nombre, x: p.x, y: p.y, radio: p.radio };
+      });
+    }
+    return sesion.zonas;
+  }
+
+  // Datos de una pieza en MI SESIÓN: lo establecido, o lo de GLOBAL como punto de partida.
+  function nombreBase(id) {
+    var z = buscarEn(zonasSesion(), id);
+    return z ? z.nombre : "";
+  }
+  function nombreSesion(id) { return tiene(sesion.nombres, id) ? sesion.nombres[id] : nombreBase(id); }
+  function revisarSesion(id) {
+    if (tiene(sesion.textos, id)) {
+      var t = sesion.textos[id];
+      return { tipo: t.tipo || "", queRevisar: t.queRevisar || "" };
+    }
+    var g = buscarEn(GLOBAL, id);
+    return { tipo: g ? g.tipo : "", queRevisar: g ? g.queRevisar : "" };
+  }
+  function descSesion(id) {
+    if (tiene(sesion.descripciones, id)) return sesion.descripciones[id] || "";
+    var g = buscarEn(GLOBAL, id);
+    return g ? g.descripcion : "";
+  }
+  function medGlobal(id) {
+    var g = buscarEn(GLOBAL, id);
+    return g ? g.mediciones : [];
+  }
+  function medSesion(id) { return tiene(sesion.mediciones, id) ? sesion.mediciones[id] : medGlobal(id); }
+  // La lista propia de la pieza en MI SESIÓN (la copia de GLOBAL la primera vez que se edita).
+  function medPropias(id) {
+    if (!tiene(sesion.mediciones, id)) sesion.mediciones[id] = limpiarMediciones(medGlobal(id));
+    return sesion.mediciones[id];
+  }
+
+  // ================= Estado de la página =================
+  var modo = "global";            // "global" | "sesion"
+  var subModo = leerSubModo();    // dentro de Mi sesión: "fijo" | "edicion"
+  var editando = false;           // modo editar zonas (solo Mi sesión en Edición)
   var seleccionId = null;
-  var proporcion = 1024 / 492; // ancho / alto de motor.png
+  var proporcion = 1024 / 492;
 
-  // ---------- Dibujo de zonas ----------
+  // Ediciones abiertas de la pieza seleccionada
+  var ed = {
+    nombre:  { abierto: false, borrador: "" },
+    revisar: { abierto: false, conEditar: false, borrador: { tipo: "", texto: "" } },
+    desc:    { abierto: false, conEditar: false, borrador: "" },
+    med:     { sel: null, abierto: false, conEditar: false, borrador: "" } // sel: medición elegida
+  };
+
+  function edicionActiva() { return modo === "sesion" && subModo === "edicion"; }
+  function lista() { return modo === "sesion" ? zonasSesion() : GLOBAL; }
+  function buscar(id) { return id ? buscarEn(lista(), id) : null; }
+  function nombreVisible(p) { return modo === "sesion" ? nombreSesion(p.id) : p.nombre; }
+  function datosDe(p) {
+    if (modo === "sesion") {
+      var r = revisarSesion(p.id);
+      return { nombre: nombreSesion(p.id), tipo: r.tipo, queRevisar: r.queRevisar, descripcion: descSesion(p.id) };
+    }
+    return { nombre: p.nombre, tipo: p.tipo, queRevisar: p.queRevisar, descripcion: p.descripcion };
+  }
+
+  // ================= Elementos =================
+  var $ = function (id) { return document.getElementById(id); };
+  var visor = $("visor"), imagen = $("imagen"), etiqueta = $("etiqueta");
+  var interruptor = $("interruptor");
+  var nombreGrande = $("nombre-grande"), editorNombre = $("editor-nombre"), nTexto = $("n-texto");
+  var filaTipo = $("fila-tipo"), tipoEl = $("tipo"), btnLapiz = $("btn-lapiz");
+  var tarjetaRevisar = $("tarjeta-revisar"), queRevisar = $("que-revisar"), rLectura = $("r-lectura");
+  var editorRevisar = $("editor-revisar"), sTipo = $("s-tipo"), rTexto = $("r-texto"), rEstablecer = $("r-establecer");
+  var tarjetaDesc = $("tarjeta-desc"), btnDesc = $("btn-desc"), descPanel = $("desc-panel");
+  var descTexto = $("desc-texto"), dLectura = $("d-lectura"), editorDesc = $("editor-desc");
+  var dTexto = $("d-texto"), dEstablecer = $("d-establecer");
+  var tarjetaMed = $("tarjeta-med"), btnMed = $("btn-med"), medPanel = $("med-panel");
+  var medVacio = $("med-vacio"), medPildoras = $("med-pildoras"), medAgregar = $("med-agregar");
+  var mNuevo = $("m-nuevo"), medDetalle = $("med-detalle"), medFigura = $("med-figura");
+  var medImg = $("med-img"), medImgNombre = $("med-img-nombre"), medTitulo = $("med-titulo");
+  var medTexto = $("med-texto"), mLectura = $("m-lectura"), editorMed = $("editor-med");
+  var mTexto = $("m-texto"), mEstablecer = $("m-establecer"), medPie = $("med-pie");
+  var tarjetaZonas = $("tarjeta-zonas"), btnEditarZonas = $("btn-editar-zonas");
+  var formulario = $("formulario"), fNombre = $("f-nombre"), fRadio = $("f-radio");
+  var toast = $("toast");
+  var botonesModo = document.querySelectorAll(".barra-modos button");
+  var botonesSub = interruptor.querySelectorAll("button");
+
+  // ================= Zonas sobre la imagen =================
   function dibujar() {
     visor.querySelectorAll(".zona").forEach(function (z) { z.remove(); });
 
     // Las grandes primero: las pequeñas quedan encima y ganan al superponerse.
-    var ordenadas = piezas.slice().sort(function (a, b) { return b.radio - a.radio; });
+    var ordenadas = lista().slice().sort(function (a, b) { return b.radio - a.radio; });
 
     ordenadas.forEach(function (p, i) {
       var z = document.createElement("button");
       z.type = "button";
       z.className = "zona" + (p.id === seleccionId ? " activa" : "");
       z.dataset.id = p.id;
-      z.setAttribute("aria-label", p.nombre);
-      z.title = editando ? p.nombre : "";
+      z.setAttribute("aria-label", nombreVisible(p));
+      z.title = editando ? nombreVisible(p) : "";
       z.style.left = p.x + "%";
       z.style.top = (p.y * proporcion) + "%"; // y está en % del ancho
       z.style.width = (p.radio * 2) + "%";
@@ -415,47 +1007,12 @@
       visor.appendChild(z);
     });
 
-    if (seleccionId) colocarEtiqueta(buscar(seleccionId));
-  }
-
-  function buscar(id) {
-    for (var i = 0; i < piezas.length; i++) if (piezas[i].id === id) return piezas[i];
-    return null;
-  }
-
-  // ---------- Selección ----------
-  function seleccionar(p) {
-    seleccionId = p ? p.id : null;
-    visor.querySelectorAll(".zona").forEach(function (z) {
-      z.classList.toggle("activa", z.dataset.id === seleccionId);
-    });
-
-    if (!p) {
-      etiqueta.hidden = true;
-      nombreGrande.textContent = "Toca una pieza del motor";
-      nombreGrande.classList.add("vacio");
-      tipoEl.hidden = true;
-      tarjetaRevisar.hidden = true;
-      return;
-    }
-
-    colocarEtiqueta(p);
-    nombreGrande.textContent = p.nombre;
-    nombreGrande.classList.remove("vacio");
-
-    var tipo = (p.tipo || "").trim().toLowerCase();
-    tipoEl.textContent = TIPOS[tipo] || "";
-    tipoEl.hidden = !TIPOS[tipo];
-
-    var texto = (p.queRevisar || "").trim();
-    queRevisar.textContent = texto || "Pendiente";
-    queRevisar.classList.toggle("vacio", !texto);
-    tarjetaRevisar.hidden = false;
+    colocarEtiqueta(buscar(seleccionId));
   }
 
   function colocarEtiqueta(p) {
     if (!p) { etiqueta.hidden = true; return; }
-    etiqueta.textContent = p.nombre;
+    etiqueta.textContent = nombreVisible(p);
     etiqueta.hidden = false;
 
     var ancho = visor.clientWidth;
@@ -476,12 +1033,577 @@
       top = cy - r - margen - h / 2;
       if (top - h / 2 < 0) top = cy + r + margen + h / 2;
     }
-    top = Math.min(Math.max(top, h / 2), alto - h / 2); // que no lo recorte la tarjeta
+    top = Math.min(Math.max(top, h / 2), alto - h / 2);
     etiqueta.style.left = left + "px";
     etiqueta.style.top = top + "px";
   }
 
-  // ---------- Clics ----------
+  function actualizarNombreEnImagen(p) {
+    var z = visor.querySelector('.zona[data-id="' + CSS.escape(p.id) + '"]');
+    if (z) { z.setAttribute("aria-label", nombreVisible(p)); z.title = editando ? nombreVisible(p) : ""; }
+    colocarEtiqueta(buscar(seleccionId));
+  }
+
+  // ================= Selección y panel =================
+  function seleccionar(p, forzar) {
+    var nuevoId = p ? p.id : null;
+    var cambio = forzar || nuevoId !== seleccionId;
+    seleccionId = nuevoId;
+    visor.querySelectorAll(".zona").forEach(function (z) {
+      z.classList.toggle("activa", z.dataset.id === seleccionId);
+    });
+    if (cambio) {
+      iniciarEdiciones(p);
+      abrirDescripcion(false); // cada pieza empieza con la descripción
+      abrirMediciones(false);  // y las mediciones cerradas
+    }
+    pintarPanel();
+  }
+
+  // Prepara las ediciones de la pieza. En Edición, los textos vacíos se abren directo para escribir.
+  function iniciarEdiciones(p) {
+    ed.nombre = { abierto: false, borrador: "" };
+    ed.revisar = { abierto: false, conEditar: false, borrador: { tipo: "", texto: "" } };
+    ed.desc = { abierto: false, conEditar: false, borrador: "" };
+    var primera = p ? medLista(p)[0] : null;
+    prepararMed(p, primera ? primera.id : null);
+    if (!p || modo !== "sesion") return;
+    var r = revisarSesion(p.id);
+    var d = descSesion(p.id);
+    ed.revisar.borrador = { tipo: r.tipo, texto: r.queRevisar };
+    ed.desc.borrador = d;
+    if (edicionActiva()) {
+      ed.revisar.abierto = !r.queRevisar.trim();
+      ed.desc.abierto = !d.trim();
+    }
+  }
+
+  function pintarPanel() {
+    var p = buscar(seleccionId);
+    var edicion = edicionActiva();
+
+    interruptor.hidden = modo !== "sesion";
+    botonesSub.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.sub === subModo)); });
+    tarjetaZonas.hidden = !edicion;
+
+    // Con o sin pieza elegida, "Zonas de mi sesión" cambia de lugar en la grilla.
+    var sinPieza = !p;
+    if (document.body.classList.contains("sin-pieza") !== sinPieza) {
+      document.body.classList.toggle("sin-pieza", sinPieza);
+      if (!tarjetaZonas.hidden) {
+        tarjetaZonas.classList.remove("fundido");
+        void tarjetaZonas.offsetWidth; // reinicia la animación
+        tarjetaZonas.classList.add("fundido");
+      }
+    }
+
+    if (!p) {
+      etiqueta.hidden = true;
+      nombreGrande.hidden = false;
+      nombreGrande.textContent = "Toca una pieza del motor";
+      nombreGrande.classList.add("vacio");
+      editorNombre.hidden = true;
+      filaTipo.hidden = true;
+      tarjetaRevisar.hidden = true;
+      tarjetaDesc.hidden = true;
+      tarjetaMed.hidden = true;
+      return;
+    }
+
+    var d = datosDe(p);
+    colocarEtiqueta(p);
+
+    // --- Nombre ---
+    var nombreAbierto = edicion && ed.nombre.abierto;
+    nombreGrande.hidden = nombreAbierto;
+    nombreGrande.textContent = d.nombre;
+    nombreGrande.classList.remove("vacio");
+    editorNombre.hidden = !nombreAbierto;
+    if (nombreAbierto && nTexto.value !== ed.nombre.borrador) nTexto.value = ed.nombre.borrador;
+
+    // --- Tipo + lápiz ---
+    var revisarAbierto = edicion && ed.revisar.abierto;
+    var tipoVisible = normalizarTipo(revisarAbierto ? ed.revisar.borrador.tipo : d.tipo);
+    tipoEl.textContent = TIPOS[tipoVisible] || "";
+    tipoEl.hidden = !tipoVisible;
+    btnLapiz.hidden = !edicion || nombreAbierto;
+    filaTipo.hidden = tipoEl.hidden && btnLapiz.hidden;
+
+    // --- ¿Qué puedo revisar? ---
+    tarjetaRevisar.hidden = false;
+    queRevisar.hidden = revisarAbierto;
+    editorRevisar.hidden = !revisarAbierto;
+    rLectura.hidden = !edicion || revisarAbierto;
+    if (revisarAbierto) {
+      if (rTexto.value !== ed.revisar.borrador.texto) rTexto.value = ed.revisar.borrador.texto;
+      marcarTipo(ed.revisar.borrador.tipo);
+      rEstablecer.hidden = !(cambioRevisar(p) || ed.revisar.conEditar);
+    } else {
+      ponerParrafo(queRevisar, d.queRevisar);
+    }
+
+    // --- Descripción ---
+    tarjetaDesc.hidden = false;
+    var descAbierto = edicion && ed.desc.abierto;
+    descTexto.hidden = descAbierto;
+    editorDesc.hidden = !descAbierto;
+    dLectura.hidden = !edicion || descAbierto;
+    if (descAbierto) {
+      if (dTexto.value !== ed.desc.borrador) dTexto.value = ed.desc.borrador;
+      dEstablecer.hidden = !(cambioDesc(p) || ed.desc.conEditar);
+    } else {
+      ponerParrafo(descTexto, d.descripcion);
+    }
+
+    // --- Mediciones ---
+    tarjetaMed.hidden = false;
+    pintarMediciones(p, edicion);
+  }
+
+  // ================= Mediciones: pintar =================
+  function medLista(p) { return modo === "sesion" ? medSesion(p.id) : medGlobal(p.id); }
+  function medElegida(p) {
+    var l = medLista(p);
+    return buscarEn(l, ed.med.sel) || l[0] || null;
+  }
+
+  // Elige la medición `selId` de la pieza y prepara su "Cómo medir".
+  // En Edición, si el texto está vacío se abre directo para escribir.
+  function prepararMed(p, selId) {
+    ed.med = { sel: selId, abierto: false, conEditar: false, borrador: "" };
+    if (!p) return;
+    var m = buscarEn(medLista(p), selId);
+    if (!m) return;
+    ed.med.borrador = m.comoMedir;
+    ed.med.abierto = edicionActiva() && !m.comoMedir.trim();
+  }
+
+  function pintarMediciones(p, edicion) {
+    var l = medLista(p);
+    var m = medElegida(p);
+    if (m && m.id !== ed.med.sel) prepararMed(p, m.id);
+
+    medVacio.hidden = l.length > 0;
+    medAgregar.hidden = !edicion;
+    medPie.hidden = !edicion;
+
+    // Píldoras (se rehacen; el foco vuelve al mismo botón si lo tenía)
+    var foco = document.activeElement && medPildoras.contains(document.activeElement)
+      ? { id: document.activeElement.closest(".pildora").dataset.id, quitar: document.activeElement.classList.contains("pildora-quitar") }
+      : null;
+    medPildoras.textContent = "";
+    medPildoras.hidden = l.length === 0;
+    l.forEach(function (op) {
+      var elegida = m && op.id === m.id;
+      var cont = document.createElement("span");
+      cont.className = "pildora" + (elegida ? " elegida" : "") + (edicion ? " con-quitar" : "");
+      cont.dataset.id = op.id;
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "pildora-elegir";
+      b.textContent = op.nombre;
+      b.setAttribute("aria-pressed", String(!!elegida));
+      cont.appendChild(b);
+      if (edicion) {
+        var x = document.createElement("button");
+        x.type = "button";
+        x.className = "pildora-quitar";
+        x.textContent = "×";
+        x.setAttribute("aria-label", "Quitar " + op.nombre);
+        cont.appendChild(x);
+      }
+      medPildoras.appendChild(cont);
+    });
+    if (foco) {
+      var cont2 = medPildoras.querySelector('.pildora[data-id="' + CSS.escape(foco.id) + '"]');
+      var destino = cont2 && cont2.querySelector(foco.quitar ? ".pildora-quitar" : ".pildora-elegir");
+      if (destino) destino.focus();
+    }
+
+    // Detalle de la medición elegida
+    medDetalle.hidden = !m;
+    if (!m) return;
+    var conImagen = !!m.imagen;
+    medFigura.hidden = !conImagen;
+    medDetalle.classList.toggle("solo-texto", !conImagen);
+    if (conImagen) {
+      if (medImg.getAttribute("src") !== m.imagen) medImg.setAttribute("src", m.imagen);
+      medImg.alt = m.nombre;
+      medImgNombre.textContent = m.nombre;
+    } else {
+      medImg.removeAttribute("src");
+    }
+    medTitulo.textContent = "Cómo medir con " + m.nombre;
+
+    var abierto = edicion && ed.med.abierto;
+    medTexto.hidden = abierto;
+    editorMed.hidden = !abierto;
+    mLectura.hidden = !edicion || abierto;
+    if (abierto) {
+      if (mTexto.value !== ed.med.borrador) mTexto.value = ed.med.borrador;
+      mEstablecer.hidden = !(cambioMed(p) || ed.med.conEditar);
+    } else {
+      ponerParrafo(medTexto, m.comoMedir);
+    }
+  }
+  medImg.addEventListener("error", function () {
+    // Si el archivo no existe, se muestra solo el texto.
+    medFigura.hidden = true;
+    medDetalle.classList.add("solo-texto");
+  });
+
+  function ponerParrafo(el, texto) {
+    texto = (texto || "").trim();
+    el.textContent = texto || "Pendiente";
+    el.classList.toggle("vacio", !texto);
+  }
+
+  function normalizarTipo(t) {
+    t = (t || "").trim().toLowerCase();
+    return TIPOS[t] ? t : "";
+  }
+  function marcarTipo(t) {
+    t = normalizarTipo(t);
+    sTipo.querySelectorAll("button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.tipo === t));
+    });
+  }
+
+  function cambioNombre(p) { return ed.nombre.borrador.trim() !== nombreSesion(p.id); }
+  function cambioRevisar(p) {
+    var r = revisarSesion(p.id);
+    return ed.revisar.borrador.texto !== r.queRevisar ||
+      normalizarTipo(ed.revisar.borrador.tipo) !== normalizarTipo(r.tipo);
+  }
+  function cambioDesc(p) { return ed.desc.borrador !== descSesion(p.id); }
+  function cambioMed(p) {
+    var m = buscarEn(medSesion(p.id), ed.med.sel);
+    return !!m && ed.med.borrador !== m.comoMedir;
+  }
+
+  function piezaEditable() {
+    var p = buscar(seleccionId);
+    return p && edicionActiva() ? p : null;
+  }
+
+  // ================= Guardar (Establecer) =================
+  function guardarNombre(p) {
+    var v = ed.nombre.borrador.trim();
+    if (!v || v === nombreBase(p.id)) delete sesion.nombres[p.id];
+    else sesion.nombres[p.id] = v;
+    guardarSesion();
+    ed.nombre.abierto = false;
+    actualizarNombreEnImagen(p);
+  }
+  function guardarRevisar(p) {
+    sesion.textos[p.id] = {
+      tipo: normalizarTipo(ed.revisar.borrador.tipo),
+      queRevisar: ed.revisar.borrador.texto.trim()
+    };
+    guardarSesion();
+    ed.revisar.abierto = false;
+    ed.revisar.conEditar = false;
+  }
+  function guardarDesc(p) {
+    sesion.descripciones[p.id] = ed.desc.borrador.trim();
+    guardarSesion();
+    ed.desc.abierto = false;
+    ed.desc.conEditar = false;
+  }
+  function guardarMed(p) {
+    var m = buscarEn(medPropias(p.id), ed.med.sel);
+    if (m) m.comoMedir = ed.med.borrador.trim();
+    guardarSesion();
+    ed.med.abierto = false;
+    ed.med.conEditar = false;
+    ed.med.borrador = m ? m.comoMedir : "";
+  }
+
+  // Establece lo escrito y todavía no establecido (al pasar a Fijo o salir de Mi sesión).
+  function establecerPendientes() {
+    var p = buscar(seleccionId);
+    if (!p || modo !== "sesion") return;
+    if (ed.nombre.abierto && cambioNombre(p)) guardarNombre(p);
+    if (ed.revisar.abierto && cambioRevisar(p)) guardarRevisar(p);
+    if (ed.desc.abierto && cambioDesc(p)) guardarDesc(p);
+    if (ed.med.abierto && cambioMed(p)) guardarMed(p);
+  }
+
+  // ================= Nombre (lápiz) =================
+  btnLapiz.addEventListener("click", function () {
+    var p = piezaEditable();
+    if (!p) return;
+    ed.nombre.abierto = true;
+    ed.nombre.borrador = nombreSesion(p.id);
+    pintarPanel();
+    nTexto.focus();
+    nTexto.select();
+  });
+  nTexto.addEventListener("input", function () { ed.nombre.borrador = nTexto.value; });
+  nTexto.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); $("n-establecer").click(); }
+  });
+  $("n-establecer").addEventListener("click", function () {
+    var p = piezaEditable();
+    if (!p) return;
+    guardarNombre(p);
+    nTexto.blur();
+    pintarPanel();
+  });
+  $("n-restablecer").addEventListener("click", function () {
+    var p = piezaEditable();
+    if (!p) return;
+    if (tiene(sesion.nombres, p.id)) { delete sesion.nombres[p.id]; guardarSesion(); }
+    ed.nombre.abierto = false;
+    nTexto.blur();
+    actualizarNombreEnImagen(p);
+    pintarPanel();
+    avisar("Nombre restablecido");
+  });
+
+  // ================= ¿Qué puedo revisar? =================
+  rTexto.addEventListener("input", function () {
+    var p = piezaEditable();
+    ed.revisar.borrador.texto = rTexto.value;
+    if (p) mostrarEstablecer(rEstablecer, rTexto, cambioRevisar(p) || ed.revisar.conEditar);
+  });
+  sTipo.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    var p = piezaEditable();
+    if (!b || !p) return;
+    ed.revisar.borrador.tipo = b.dataset.tipo;
+    pintarPanel();
+  });
+  $("r-editar").addEventListener("click", function () {
+    var p = piezaEditable();
+    if (!p) return;
+    var r = revisarSesion(p.id);
+    ed.revisar = { abierto: true, conEditar: true, borrador: { tipo: r.tipo, texto: r.queRevisar } };
+    pintarPanel();
+    enfocarAlFinal(rTexto);
+  });
+  rEstablecer.addEventListener("click", function () {
+    var p = piezaEditable();
+    if (!p) return;
+    guardarRevisar(p);
+    rTexto.blur();
+    pintarPanel();
+  });
+  $("r-restablecer").addEventListener("click", function () {
+    var p = piezaEditable();
+    if (!p) return;
+    if (tiene(sesion.textos, p.id)) { delete sesion.textos[p.id]; guardarSesion(); }
+    rTexto.blur();
+    var r = revisarSesion(p.id);
+    ed.revisar = { abierto: !r.queRevisar.trim(), conEditar: false, borrador: { tipo: r.tipo, texto: r.queRevisar } };
+    pintarPanel();
+    avisar("Restablecido al texto global");
+  });
+
+  // ================= Descripción =================
+  function abrirDescripcion(abrir) {
+    btnDesc.setAttribute("aria-expanded", String(!!abrir));
+    descPanel.classList.toggle("abierto", !!abrir);
+  }
+  btnDesc.addEventListener("click", function () {
+    abrirDescripcion(btnDesc.getAttribute("aria-expanded") !== "true");
+  });
+
+  dTexto.addEventListener("input", function () {
+    var p = piezaEditable();
+    ed.desc.borrador = dTexto.value;
+    if (p) mostrarEstablecer(dEstablecer, dTexto, cambioDesc(p) || ed.desc.conEditar);
+  });
+  $("d-editar").addEventListener("click", function () {
+    var p = piezaEditable();
+    if (!p) return;
+    ed.desc = { abierto: true, conEditar: true, borrador: descSesion(p.id) };
+    pintarPanel();
+    enfocarAlFinal(dTexto);
+  });
+  dEstablecer.addEventListener("click", function () {
+    var p = piezaEditable();
+    if (!p) return;
+    guardarDesc(p);
+    dTexto.blur();
+    pintarPanel();
+  });
+  $("d-restablecer").addEventListener("click", function () {
+    var p = piezaEditable();
+    if (!p) return;
+    if (tiene(sesion.descripciones, p.id)) { delete sesion.descripciones[p.id]; guardarSesion(); }
+    dTexto.blur();
+    var d = descSesion(p.id);
+    ed.desc = { abierto: !d.trim(), conEditar: false, borrador: d };
+    pintarPanel();
+    avisar("Restablecido al texto global");
+  });
+
+  // ================= Mediciones: eventos =================
+  function abrirMediciones(abrir) {
+    btnMed.setAttribute("aria-expanded", String(!!abrir));
+    medPanel.classList.toggle("abierto", !!abrir);
+  }
+  btnMed.addEventListener("click", function () {
+    var abrir = btnMed.getAttribute("aria-expanded") !== "true";
+    var p = buscar(seleccionId);
+    if (abrir && p) {
+      // Al abrir, queda elegida la primera opción.
+      establecerPendientes();
+      var primera = medLista(p)[0];
+      prepararMed(p, primera ? primera.id : null);
+      pintarPanel();
+    }
+    abrirMediciones(abrir);
+  });
+
+  medPildoras.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    var p = buscar(seleccionId);
+    if (!b || !p) return;
+    var id = b.closest(".pildora").dataset.id;
+
+    if (b.classList.contains("pildora-quitar")) {
+      if (!edicionActiva()) return;
+      var lista = medPropias(p.id);
+      var quitada = buscarEn(lista, id);
+      sesion.mediciones[p.id] = lista.filter(function (m) { return m.id !== id; });
+      guardarSesion();
+      if (id === ed.med.sel) {
+        // Se quitó la elegida: queda elegida la primera que quede.
+        var primera = sesion.mediciones[p.id][0];
+        prepararMed(p, primera ? primera.id : null);
+      }
+      pintarPanel();
+      var sig = medPildoras.querySelector(".pildora-elegir");
+      (sig || mNuevo).focus();
+      avisar("Quitaste " + (quitada ? quitada.nombre : "la medición"));
+      return;
+    }
+
+    if (id === ed.med.sel) return;
+    if (modo === "sesion" && ed.med.abierto && cambioMed(p)) guardarMed(p); // no perder lo escrito
+    prepararMed(p, id);
+    pintarPanel();
+  });
+
+  function idMedicion(nombre, lista) {
+    var base = nombre.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "medicion";
+    var id = base, n = 2;
+    while (buscarEn(lista, id)) id = base + "-" + n++;
+    return id;
+  }
+  function agregarMedicion() {
+    var p = piezaEditable();
+    if (!p) return;
+    var nombre = mNuevo.value.trim();
+    if (!nombre) { avisar("Escribe el nombre de la medición"); mNuevo.focus(); return; }
+    if (ed.med.abierto && cambioMed(p)) guardarMed(p);
+    var lista = medPropias(p.id);
+    var nueva = { id: idMedicion(nombre, lista), nombre: nombre, imagen: "", comoMedir: "" };
+    lista.push(nueva);
+    guardarSesion();
+    mNuevo.value = "";
+    prepararMed(p, nueva.id); // queda elegida y con "Cómo medir" listo para escribir
+    pintarPanel();
+    mNuevo.focus();
+  }
+  $("m-agregar").addEventListener("click", agregarMedicion);
+  mNuevo.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); agregarMedicion(); }
+  });
+
+  mTexto.addEventListener("input", function () {
+    var p = piezaEditable();
+    ed.med.borrador = mTexto.value;
+    if (p) mostrarEstablecer(mEstablecer, mTexto, cambioMed(p) || ed.med.conEditar);
+  });
+  $("m-editar").addEventListener("click", function () {
+    var p = piezaEditable();
+    var m = p && buscarEn(medSesion(p.id), ed.med.sel);
+    if (!m) return;
+    ed.med.abierto = true;
+    ed.med.conEditar = true;
+    ed.med.borrador = m.comoMedir;
+    pintarPanel();
+    enfocarAlFinal(mTexto);
+  });
+  mEstablecer.addEventListener("click", function () {
+    var p = piezaEditable();
+    if (!p) return;
+    guardarMed(p);
+    mTexto.blur();
+    pintarPanel();
+  });
+  // Restablecer: vuelve el "Cómo medir" de esta opción al de GLOBAL (o vacío si es nueva).
+  $("m-restablecer").addEventListener("click", function () {
+    var p = piezaEditable();
+    if (!p) return;
+    var g = buscarEn(medGlobal(p.id), ed.med.sel);
+    var m = buscarEn(medPropias(p.id), ed.med.sel);
+    if (m) m.comoMedir = g ? g.comoMedir : "";
+    guardarSesion();
+    mTexto.blur();
+    prepararMed(p, ed.med.sel);
+    pintarPanel();
+    avisar("Restablecido al texto global");
+  });
+  // Restablecer mediciones: la lista completa de la pieza vuelve a la de GLOBAL.
+  $("m-restablecer-todo").addEventListener("click", function () {
+    var p = piezaEditable();
+    if (!p) return;
+    if (tiene(sesion.mediciones, p.id)) { delete sesion.mediciones[p.id]; guardarSesion(); }
+    mTexto.blur();
+    var primera = medGlobal(p.id)[0];
+    prepararMed(p, primera ? primera.id : null);
+    pintarPanel();
+    avisar("Mediciones restablecidas");
+  });
+
+  function enfocarAlFinal(campo) {
+    campo.focus();
+    var fin = campo.value.length;
+    try { campo.setSelectionRange(fin, fin); } catch (err) { /* nada */ }
+  }
+
+  // ================= Teclado del celular =================
+  // Mientras se escribe, la barra inferior se oculta (CSS) y el campo + Establecer quedan visibles.
+  var campos = [[nTexto, $("n-establecer")], [rTexto, rEstablecer], [dTexto, dEstablecer],
+                [mTexto, mEstablecer], [mNuevo, $("m-agregar")]];
+
+  function mostrarEstablecer(boton, campo, visible) {
+    var antes = boton.hidden;
+    boton.hidden = !visible;
+    if (antes && visible && document.activeElement === campo) mantenerVisible(campo, boton);
+  }
+  function mantenerVisible(campo, boton) {
+    if (campo.offsetParent === null) return;
+    var vv = window.visualViewport;
+    var arriba = vv ? vv.offsetTop : 0;
+    var alto = vv ? vv.height : window.innerHeight;
+    var ultimo = boton && !boton.hidden ? boton : campo;
+    var top = campo.getBoundingClientRect().top;
+    var bottom = ultimo.getBoundingClientRect().bottom;
+    var margen = 12;
+    var limite = arriba + alto - margen;
+    if (bottom > limite) window.scrollBy(0, Math.min(bottom - limite, top - arriba - margen));
+    else if (top < arriba + margen) window.scrollBy(0, top - arriba - margen);
+  }
+  campos.forEach(function (par) {
+    par[0].addEventListener("focus", function () {
+      document.body.classList.add("escribiendo");
+      setTimeout(function () { mantenerVisible(par[0], par[1]); }, 300); // tras abrirse el teclado
+    });
+    par[0].addEventListener("blur", function () { document.body.classList.remove("escribiendo"); });
+  });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", function () {
+      campos.forEach(function (par) { if (document.activeElement === par[0]) mantenerVisible(par[0], par[1]); });
+    });
+  }
+
+  // ================= Clics en la imagen =================
   visor.addEventListener("click", function (e) {
     var zona = e.target.closest(".zona");
 
@@ -493,20 +1615,18 @@
     }
 
     if (editando) {
-      // Clic en la imagen vacía: crear zona nueva en ese punto.
-      // x e y se guardan en % del ANCHO de la imagen, sea cual sea su proporción.
+      // Clic en la imagen vacía: crear zona nueva en ese punto (solo Mi sesión).
+      // x e y se guardan en % del ancho de la imagen, sea cual sea su proporción.
       var rect = visor.getBoundingClientRect();
       var nueva = {
         id: idNuevo(),
         nombre: "Sin nombre",
         x: redondear((e.clientX - rect.left) / rect.width * 100),
         y: redondear((e.clientY - rect.top) / rect.width * 100),
-        radio: 2,
-        tipo: "",
-        queRevisar: ""
+        radio: 2
       };
-      piezas.push(nueva);
-      seleccionId = nueva.id;
+      zonasPropias().push(nueva);
+      guardarSesion();
       dibujar();
       seleccionar(nueva);
       abrirFormulario(nueva);
@@ -517,51 +1637,61 @@
 
   function idNuevo() {
     var n = 1;
-    while (buscar("pieza-" + n)) n++;
+    while (buscarEn(zonasSesion(), "pieza-" + n) || buscarEn(GLOBAL, "pieza-" + n)) n++;
     return "pieza-" + n;
   }
-
   function redondear(v) { return Math.round(v * 100) / 100; }
 
-  // ---------- Formulario de edición ----------
+  // ================= Formulario de zona (modo editar) =================
+  function zonaEditable() {
+    if (!editando || !edicionActiva() || !seleccionId) return null;
+    return buscarEn(zonasPropias(), seleccionId);
+  }
+
   function abrirFormulario(p) {
-    fNombre.value = p.nombre;
+    fNombre.value = nombreSesion(p.id);
     fRadio.value = p.radio;
     formulario.hidden = false;
     fNombre.focus();
     fNombre.select();
   }
-
   function cerrarFormulario() {
     formulario.hidden = true;
     if (document.activeElement && formulario.contains(document.activeElement)) document.activeElement.blur();
   }
 
   fNombre.addEventListener("input", function () {
-    var p = buscar(seleccionId);
+    var p = zonaEditable();
     if (!p) return;
     p.nombre = fNombre.value.trim() || "Sin nombre";
-    seleccionar(p);
-    var z = visor.querySelector('.zona[data-id="' + CSS.escape(p.id) + '"]');
-    if (z) { z.setAttribute("aria-label", p.nombre); z.title = p.nombre; }
+    delete sesion.nombres[p.id]; // el nombre del formulario pasa a ser el de la zona
+    guardarSesion();
+    nombreGrande.textContent = p.nombre;
+    actualizarNombreEnImagen(p);
   });
 
   fRadio.addEventListener("input", function () {
-    var p = buscar(seleccionId);
+    var p = zonaEditable();
     var v = parseFloat(fRadio.value);
     if (!p || !(v > 0)) return;
     p.radio = redondear(v);
+    guardarSesion();
     dibujar(); // reordena por tamaño
   });
 
-  document.getElementById("f-borrar").addEventListener("click", function () {
-    var p = buscar(seleccionId);
+  $("f-borrar").addEventListener("click", function () {
+    var p = zonaEditable();
     if (!p) return;
-    piezas = piezas.filter(function (q) { return q.id !== p.id; });
+    sesion.zonas = zonasPropias().filter(function (q) { return q.id !== p.id; });
+    delete sesion.textos[p.id];
+    delete sesion.descripciones[p.id];
+    delete sesion.mediciones[p.id];
+    delete sesion.nombres[p.id];
+    guardarSesion();
     cerrarFormulario();
     seleccionar(null);
     dibujar();
-    avisar("Zona borrada");
+    avisar("Zona borrada de tu sesión");
   });
 
   formulario.addEventListener("submit", function (e) {
@@ -569,13 +1699,16 @@
     cerrarFormulario();
   });
 
-  // ---------- Modo editar ----------
-  function alternarEdicion() {
-    editando = !editando;
+  // ================= Modo editar zonas =================
+  function ponerEdicion(activo) {
+    editando = !!activo && edicionActiva();
     document.body.classList.toggle("editando", editando);
+    btnEditarZonas.setAttribute("aria-pressed", String(editando));
     if (!editando) cerrarFormulario();
     dibujar();
   }
+
+  btnEditarZonas.addEventListener("click", function () { ponerEdicion(!editando); });
 
   document.addEventListener("keydown", function (e) {
     var t = e.target;
@@ -583,20 +1716,74 @@
 
     if (e.key === "Escape" && !formulario.hidden) { cerrarFormulario(); return; }
     if (escribiendo || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === "e" || e.key === "E") { e.preventDefault(); alternarEdicion(); }
+    // Solo en Mi sesión y en Edición; en Global y en Fijo la tecla E no hace nada.
+    if ((e.key === "e" || e.key === "E") && edicionActiva()) {
+      e.preventDefault();
+      ponerEdicion(!editando);
+    }
   });
 
-  // ---------- Copiar datos ----------
+  // ================= Global / Mi sesión (barra inferior) =================
+  function cambiarModo(nuevo) {
+    if (nuevo !== "global" && nuevo !== "sesion") return;
+    if (nuevo === modo) return;
+    if (modo === "sesion") establecerPendientes(); // no perder lo escrito
+    if (editando) ponerEdicion(false);
+    modo = nuevo;
+    document.body.dataset.modo = modo;
+    botonesModo.forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.modo === modo));
+    });
+    var p = buscar(seleccionId); // la misma pieza, si existe en este modo
+    if (!p) seleccionId = null;
+    dibujar();
+    seleccionar(p, true);
+  }
+  botonesModo.forEach(function (b) {
+    b.addEventListener("click", function () { cambiarModo(b.dataset.modo); });
+  });
+
+  // ================= Fijo / Edición (interruptor) =================
+  function cambiarSubModo(nuevo) {
+    if (nuevo !== "fijo" && nuevo !== "edicion") return;
+    if (nuevo === subModo) return;
+    if (nuevo === "fijo") {
+      establecerPendientes(); // establece lo escrito antes de ocultar los controles
+      if (editando) ponerEdicion(false);
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    }
+    subModo = nuevo;
+    guardarSubModo();
+    var p = buscar(seleccionId);
+    var medAntes = ed.med.sel;
+    iniciarEdiciones(p); // en Edición, los textos vacíos se abren para escribir
+    if (p && medAntes) prepararMed(p, medAntes); // la misma medición sigue elegida
+    pintarPanel();
+  }
+  botonesSub.forEach(function (b) {
+    b.addEventListener("click", function () { cambiarSubModo(b.dataset.sub); });
+  });
+
+  // Si otra pestaña cambia Mi sesión, mantener esta al día (sin pisar lo que se está escribiendo).
+  window.addEventListener("storage", function (e) {
+    if (e.key !== CLAVE) return;
+    sesion = leerSesion();
+    if (modo !== "sesion") return;
+    dibujar();
+    if (!ed.nombre.abierto && !ed.revisar.abierto && !ed.desc.abierto && !ed.med.abierto) pintarPanel();
+  });
+
+  // ================= Copiar datos (Mi sesión completa, en formato piezas.js) =================
   // Mantener igual al comentario del inicio de piezas.js.
   var CABECERA = [
     "/*",
-    "  PIEZAS DEL MOTOR — cómo editar este archivo a mano",
-    "  ==================================================",
-    "  Cada pieza es una línea { ... } dentro del arreglo PIEZAS, con estos campos:",
+    "  Piezas del motor: cómo editar este archivo a mano",
+    "  =================================================",
+    "  Cada pieza es un bloque { ... } dentro del arreglo PIEZAS, con estos campos:",
     "",
     "    id          Identificador único, sin espacios ni acentos (ej. \"bateria\").",
     "    nombre      Texto que se muestra en la etiqueta y en el panel.",
-    "    x, y        Centro de la zona, en % del ANCHO de motor.png.",
+    "    x, y        Centro de la zona, en % del ancho de motor.png.",
     "                x va de 0 (borde izquierdo) a 100 (borde derecho).",
     "                y va de 0 (borde superior) a 48 (borde inferior), porque la",
     "                imagen recortada mide 1024 x 492 px (492 / 1024 = 48 %).",
@@ -607,32 +1794,57 @@
     "                Déjalo \"\" para no mostrar la etiqueta.",
     "    queRevisar  Texto del panel \"¿Qué puedo revisar?\". Déjalo \"\" si aún no lo",
     "                tienes (la página mostrará \"Pendiente\").",
+    "    descripcion Texto del desplegable \"Descripción\" bajo la imagen. Déjalo \"\"",
+    "                si aún no lo tienes (la página mostrará \"Pendiente\").",
+    "    mediciones  Lista de formas de medir la pieza, para el desplegable",
+    "                \"Mediciones\". Cada opción es",
+    "                  { id, nombre, imagen, comoMedir }",
+    "                id: identificador sin espacios ni acentos (ej. \"multimetro\").",
+    "                nombre: el instrumento, tal como se muestra (ej. \"Multímetro\").",
+    "                imagen: archivo de esta carpeta (ej. \"multimetro.png\") o \"\".",
+    "                comoMedir: cómo medir con ese instrumento, o \"\".",
+    "                Déjala [] si la pieza no tiene mediciones.",
     "",
     "  Para pasar de píxeles de motor.png a %: divide por 1024 y multiplica por 100,",
     "  tanto x como y como el radio      (ej. 512 px -> 50).",
     "",
     "  Reglas:",
-    "    - Separa cada pieza con una coma; la última puede llevarla o no.",
+    "    - Separa cada pieza (y cada medición) con una coma; la última puede",
+    "      llevarla o no.",
     "    - Usa comillas dobles \"...\" en los textos. Si un texto lleva comillas,",
     "      escríbelas como \\\".",
     "    - Si dos zonas se superponen, gana la de radio más pequeño.",
     "    - Guarda el archivo y recarga index.html para ver los cambios.",
     "",
-    "  Atajo: abre index.html, pulsa la tecla E (Modo editar), crea/ajusta zonas",
-    "  con el ratón y usa \"Copiar datos\" para obtener este archivo completo,",
-    "  listo para pegar aquí encima.",
+    "  Atajo: abre index.html, pasa a Mi sesión, elige \"Edición\", ajusta zonas",
+    "  (\"Editar zonas\" o tecla E), nombres y textos, y usa \"Copiar datos\" para",
+    "  obtener este archivo completo, listo para pegar aquí encima.",
     "*/"
   ].join("\n");
 
+  // [] si no hay; si hay, una medición por línea (igual que en piezas.js).
+  function textoMediciones(lista) {
+    if (!lista.length) return "[]";
+    return "[\n" + lista.map(function (m) {
+      return "      { id: " + JSON.stringify(m.id) +
+        ", nombre: " + JSON.stringify(m.nombre) +
+        ", imagen: " + JSON.stringify(m.imagen || "") +
+        ", comoMedir: " + JSON.stringify(m.comoMedir || "") + " },";
+    }).join("\n") + "\n    ]";
+  }
+
   function generarArchivo() {
-    var lineas = piezas.map(function (p) {
+    var lineas = zonasSesion().map(function (p) {
+      var r = revisarSesion(p.id);
       return "  { id: " + JSON.stringify(p.id) +
-        ", nombre: " + JSON.stringify(p.nombre) +
+        ", nombre: " + JSON.stringify(nombreSesion(p.id)) +
         ", x: " + redondear(p.x) +
         ", y: " + redondear(p.y) +
         ", radio: " + redondear(p.radio) +
-        ", tipo: " + JSON.stringify(p.tipo || "") +
-        ", queRevisar: " + JSON.stringify(p.queRevisar || "") + " },";
+        ", tipo: " + JSON.stringify(normalizarTipo(r.tipo)) +
+        ", queRevisar: " + JSON.stringify(r.queRevisar || "") +
+        ", descripcion: " + JSON.stringify(descSesion(p.id) || "") +
+        ", mediciones: " + textoMediciones(medSesion(p.id)) + " },";
     });
     return CABECERA + "\nconst PIEZAS = [\n" + lineas.join("\n") + "\n];\n";
   }
@@ -643,7 +1855,6 @@
     }
     return copiarRespaldo(texto);
   }
-
   function copiarRespaldo(texto) {
     var ta = document.createElement("textarea");
     ta.value = texto;
@@ -657,8 +1868,10 @@
     return ok ? Promise.resolve() : Promise.reject(new Error("sin portapapeles"));
   }
 
-  document.getElementById("btn-copiar").addEventListener("click", function (e) {
-    e.stopPropagation();
+  $("btn-copiar").addEventListener("click", function () {
+    if (!edicionActiva()) return;
+    establecerPendientes();
+    pintarPanel();
     copiar(generarArchivo()).then(
       function () { avisar("Datos copiados: pégalos en piezas.js"); },
       function () { avisar("No se pudo copiar al portapapeles"); }
@@ -673,7 +1886,7 @@
     temporizador = setTimeout(function () { toast.hidden = true; }, 2200);
   }
 
-  // ---------- Arranque ----------
+  // ================= Arranque =================
   function alCargar() {
     if (imagen.naturalWidth && imagen.naturalHeight) {
       proporcion = imagen.naturalWidth / imagen.naturalHeight;
@@ -684,10 +1897,11 @@
   imagen.addEventListener("load", alCargar);
   imagen.addEventListener("error", function () { visor.classList.add("falla"); dibujar(); });
   if (imagen.complete && imagen.naturalWidth) alCargar(); else dibujar();
+  pintarPanel();
 
-  window.addEventListener("resize", function () { if (seleccionId) colocarEtiqueta(buscar(seleccionId)); });
+  window.addEventListener("resize", function () { colocarEtiqueta(buscar(seleccionId)); });
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(function () { if (seleccionId) colocarEtiqueta(buscar(seleccionId)); });
+    document.fonts.ready.then(function () { colocarEtiqueta(buscar(seleccionId)); });
   }
 })();
 </script>
